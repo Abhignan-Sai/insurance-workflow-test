@@ -1,0 +1,80 @@
+ This file is runnable in VS Code if you have the "REST Client" extension.
+ 
+```http
+# Define a variable for the host
+@host = http://localhost:3000
+
+# ---
+# Mock Users Reference
+# 1: Alice (Creator)
+# 2: Bob (Underwriter)
+# 3: Charlie (Manager)
+###
+
+# ==================================
+# --- FULL APPROVAL WORKFLOW ---
+# ==================================
+
+###
+# 1. CREATE Policy (as Creator, id: 1)
+# Creates a new policy in "DRAFT" status.
+POST {{host}}/policies
+Content-Type: application/json
+
+{
+  "customerName": "Test Customer",
+  "premiumAmount": 2500,
+  "productType": "Vehicle",
+  "creatorId": 1
+}
+
+###
+# 2. SUBMIT Policy (as Creator, id: 1)
+# NOTE: Change the "1" in the URL if you are testing a different policy ID.
+# Status: DRAFT -> PENDING_UNDERWRITER
+POST {{host}}/policies/1/submit
+Content-Type: application/json
+
+{
+  "userId": 1
+}
+
+###
+# 3. APPROVE Policy (as Underwriter, id: 2)
+# Status: PENDING_UNDERWRITER -> PENDING_MANAGER
+POST {{host}}/policies/1/approve
+Content-Type: application/json
+
+{
+  "userId": 2
+}
+
+###
+# 4. APPROVE Policy (as Manager, id: 3)
+# Status: PENDING_MANAGER -> APPROVED
+POST {{host}}/policies/1/approve
+Content-Type: application/json
+
+{
+  "userId": 3
+}
+
+# ==================================
+# --- HELPER & LOG ENDPOINTS ---
+# ==================================
+
+###
+# GET All Policy Logs for Policy #1
+GET {{host}}/policies/1/logs
+
+###
+# GET All Logs in the system
+GET {{host}}/logs
+
+###
+# GET All Policies
+GET {{host}}/policies
+
+###
+# GET All Users
+GET {{host}}/users
